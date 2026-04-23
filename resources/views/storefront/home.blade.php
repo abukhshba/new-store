@@ -1,105 +1,166 @@
 @extends('layouts.storefront')
 
 @section('content')
-<!-- Hero Section -->
-<div class="relative bg-stone-900 h-[70vh] flex items-center justify-center">
-    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80" alt="Hero Background" class="absolute inset-0 w-full h-full object-cover opacity-50 mix-blend-overlay">
-    <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
-        <h1 class="text-5xl md:text-7xl font-serif text-white mb-6 tracking-tight">{{ __('The Art of Subtlety') }}</h1>
-        <p class="text-lg md:text-xl text-stone-200 mb-10 font-light max-w-2xl mx-auto">{{ __('Discover our new collection of meticulously crafted essentials, designed for the modern connoisseur.') }}</p>
-        
-        <div class="max-w-xl mx-auto mb-10">
-            <form action="{{ route('products.index') }}" method="GET" class="relative group">
-                <input type="text" name="search" placeholder="{{ __('What are you looking for?') }}" 
-                       class="w-full bg-white/10 backdrop-blur-md border border-white/20 px-8 py-5 text-white placeholder-stone-300 focus:outline-none focus:ring-2 focus:ring-white/30 transition-all rounded-full text-lg font-light">
-                <button type="submit" class="absolute inset-y-0 right-2 rtl:right-auto rtl:left-2 flex items-center pr-4 rtl:pl-4">
-                    <svg class="h-6 w-6 text-white group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </button>
-            </form>
-        </div>
+<!-- Futuristic Hero Section -->
+<div class="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
+    <!-- Animated background patterns -->
+    <div class="absolute inset-0 z-0">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] bg-[radial-gradient(circle_at_center,rgba(112,0,255,0.05)_0%,transparent_70%)]"></div>
+        <!-- Grid pattern -->
+        <div class="absolute inset-0 opacity-[0.03]" style="background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 50px 50px;"></div>
+    </div>
 
-        <a href="#collection" class="inline-block bg-white text-stone-900 px-8 py-4 uppercase tracking-widest text-sm font-semibold hover:bg-stone-200 transition-colors duration-300">{{ __('Explore Collection') }}</a>
+    <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyber-purple/30 bg-cyber-purple/5 mb-8 animate-float">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyber-purple opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-cyber-purple"></span>
+            </span>
+            <span class="text-[10px] font-bold tracking-[0.2em] text-cyber-purple uppercase">{{ __('System Online: New Collection Detected') }}</span>
+        </div>
+        
+        <h1 class="text-6xl md:text-8xl font-display font-black text-white mb-8 tracking-tighter uppercase leading-none">
+            FUTURE<br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-blue to-cyber-purple drop-shadow-[0_0_15px_rgba(0,246,255,0.3)]">SYNTHESIS</span>
+        </h1>
+        
+        <p class="text-sm md:text-base text-white/50 mb-12 font-medium tracking-wide max-w-xl mx-auto uppercase leading-relaxed">
+            {{ __('Merging human aesthetic with algorithmic precision. Secure the next phase of your digital identity.') }}
+        </p>
+        
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+            <a href="{{ route('products.index') }}" class="cyber-btn cyber-btn-glow group">
+                <span class="relative z-10 flex items-center gap-2">
+                    {{ __('Initialize Search') }}
+                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </span>
+            </a>
+            <a href="#archives" class="text-[10px] font-bold tracking-[0.3em] text-white/40 hover:text-white uppercase transition-colors">
+                {{ __('View Protocol') }}
+            </a>
+        </div>
     </div>
 </div>
 
-<!-- Categories Section -->
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <div class="text-center mb-12 mt-6">
-        <h2 class="text-3xl font-serif text-stone-900 mb-4">{{ __('Explore Categories') }}</h2>
-        <div class="w-24 h-px bg-stone-300 mx-auto"></div>
+<!-- Categories Grid -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+        <div>
+            <h2 class="text-xs font-bold tracking-[0.4em] text-cyber-blue uppercase mb-4">{{ __('Catalog Divisions') }}</h2>
+            <h3 class="text-4xl font-display font-black text-white uppercase">{{ __('Select Portal') }}</h3>
+        </div>
+        <div class="text-[10px] text-white/20 uppercase tracking-widest font-mono">
+            CATEGORIES_COUNT: {{ $categories->count() }}
+        </div>
     </div>
     
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        @foreach($categories as $category)
-            <a href="{{ route('categories.show', $category->slug) }}" class="group relative block aspect-[16/9] overflow-hidden bg-stone-200">
-                @if($category->getFirstMediaUrl('gallery'))
-                    <img src="{{ $category->getFirstMediaUrl('gallery') }}" alt="{{ $category->name }}" class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-1000">
-                @else
-                    <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="{{ $category->name }}" class="object-cover w-full h-full opacity-60">
-                @endif
-                <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
-                <div class="absolute inset-0 flex items-center justify-center">
-                    <h3 class="text-2xl font-serif text-white uppercase tracking-widest">{{ __($category->name) }}</h3>
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        @foreach($categories as $index => $category)
+            <a href="{{ route('categories.show', $category->slug) }}" 
+               class="group relative overflow-hidden glass-card h-[400px] border-white/5 hover:border-cyber-purple/50 transition-all duration-500 {{ $index % 3 == 0 ? 'md:col-span-8' : 'md:col-span-4' }}">
+                
+                <div class="absolute inset-0 z-0">
+                    @if($category->getFirstMediaUrl('gallery'))
+                        <img src="{{ $category->getFirstMediaUrl('gallery') }}" alt="{{ $category->name }}" class="object-cover w-full h-full opacity-40 group-hover:scale-110 group-hover:opacity-60 transition-all duration-1000 grayscale group-hover:grayscale-0">
+                    @else
+                        <div class="w-full h-full bg-gradient-to-br from-cyber-dark to-cyber-black"></div>
+                    @endif
+                </div>
+
+                <div class="absolute inset-0 bg-gradient-to-t from-cyber-black via-transparent to-transparent opacity-80"></div>
+                
+                <div class="absolute bottom-8 left-8 right-8 z-10">
+                    <h4 class="text-2xl font-display font-bold text-white uppercase tracking-wider mb-2">{{ __($category->name) }}</h4>
+                    <div class="flex items-center gap-4">
+                        <span class="text-[10px] font-bold tracking-[0.2em] text-cyber-purple uppercase">{{ __('Access Portal') }}</span>
+                        <div class="h-[1px] flex-grow bg-white/10 group-hover:bg-cyber-purple transition-colors"></div>
+                    </div>
+                </div>
+                
+                <!-- Tech Accents -->
+                <div class="absolute top-4 right-4 text-[8px] font-mono text-white/10 group-hover:text-cyber-purple transition-colors">
+                    DIV_{{ sprintf('%03d', $index + 1) }}
                 </div>
             </a>
         @endforeach
     </div>
-</div>
+</section>
 
-<!-- Featured Products -->
-<div id="collection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-    <div class="text-center mb-16">
-        <h2 class="text-3xl font-serif text-stone-900 mb-4">{{ __('Curated Selection') }}</h2>
-        <div class="w-24 h-px bg-stone-300 mx-auto"></div>
-    </div>
+<!-- Latest Drops (Featured) -->
+<section id="archives" class="bg-white/[0.02] border-y border-white/5 py-32">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-20">
+            <h2 class="text-xs font-bold tracking-[0.4em] text-cyber-purple uppercase mb-4">{{ __('Fresh Intake') }}</h2>
+            <h3 class="text-5xl font-display font-black text-white uppercase">{{ __('Latest Archives') }}</h3>
+        </div>
 
-    @if($latestProducts->count() > 0)
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             @foreach($latestProducts as $product)
-                <a href="{{ route('products.show', $product->slug) }}" class="group block">
-                    <div class="relative w-full aspect-[3/4] bg-stone-100 mb-6 overflow-hidden">
-                        @if($product->getFirstMediaUrl('gallery'))
-                            <img src="{{ $product->getFirstMediaUrl('gallery') }}" alt="{{ $product->name }}" class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700 ease-in-out">
-                        @else
-                            <img src="https://placehold.co/400x500?text={{ urlencode($product->name) }}" alt="{{ $product->name }}" class="object-cover w-full h-full opacity-50">
-                        @endif
-                        @if($product->is_featured)
-                            <div class="absolute top-4 left-4 bg-white px-3 py-1 text-xs uppercase tracking-widest font-semibold text-stone-900">{{ __('Featured') }}</div>
-                        @endif
-                    </div>
-                    <div class="text-center">
-                        <h3 class="text-lg font-serif text-stone-900 mb-2">{{ __($product->name) }}</h3>
-                        <p class="text-stone-500 font-light">EGP {{ number_format($product->base_price / 100, 2) }}</p>
-                    </div>
-                </a>
+                <div class="group relative">
+                    <a href="{{ route('products.show', $product->slug) }}" class="block text-center">
+                        <div class="relative aspect-[3/4] glass-card overflow-hidden border-white/5 group-hover:border-cyber-blue/30 transition-all duration-500 mb-8">
+                            <div class="absolute inset-0 z-0">
+                                @if($product->getFirstMediaUrl('gallery'))
+                                    <img src="{{ $product->getFirstMediaUrl('gallery') }}" alt="{{ $product->name }}" class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-700">
+                                @else
+                                    <div class="w-full h-full flex items-center justify-center bg-cyber-dark">
+                                        <span class="text-[10px] font-mono text-white/20 uppercase tracking-tighter">{{ $product->name }}</span>
+                                    </div>
+                                @endif
+                            </div>
+                            
+                            @if($product->is_featured)
+                                <div class="absolute top-4 left-4 z-10 glass-card !rounded-sm px-2 py-1 border-cyber-blue/20">
+                                    <span class="text-[8px] font-black tracking-widest text-cyber-blue uppercase">{{ __('Priority') }}</span>
+                                </div>
+                            @endif
+
+                            <div class="absolute inset-0 bg-cyber-purple/0 group-hover:bg-cyber-purple/10 transition-colors pointer-events-none"></div>
+                        </div>
+                        
+                        <h4 class="text-sm font-display font-bold text-white uppercase tracking-widest mb-2 group-hover:text-cyber-blue transition-colors">{{ __($product->name) }}</h4>
+                        <p class="text-[10px] font-mono text-white/40 tracking-wider">EGP {{ number_format($product->base_price / 100, 2) }}</p>
+                    </a>
+                </div>
             @endforeach
         </div>
-    @else
-        <div class="text-center text-stone-500 py-12">
-            <p class="font-serif italic">{{ __('Check back soon for our new arrivals.') }}</p>
+        
+        <div class="mt-20 text-center">
+            <a href="{{ route('products.index') }}" class="inline-flex items-center gap-4 text-[10px] font-bold tracking-[0.3em] text-cyber-blue uppercase group hover:text-white transition-all">
+                {{ __('View Full Inventory') }}
+                <div class="w-12 h-[1px] bg-cyber-blue group-hover:w-20 transition-all"></div>
+            </a>
         </div>
-    @endif
-</div>
+    </div>
+</section>
 
-<!-- Story Section -->
-<div class="bg-stone-100 py-24">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-            <div>
-                <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Our Story" class="w-full h-auto object-cover rounded-sm shadow-xl">
+<!-- Data Stream / Story -->
+<section class="py-32 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
+            <div class="relative">
+                <div class="absolute -top-12 -left-12 w-32 h-32 border-t-2 border-l-2 border-cyber-purple opacity-20"></div>
+                <div class="absolute -bottom-12 -right-12 w-32 h-32 border-b-2 border-r-2 border-cyber-blue opacity-20"></div>
+                <div class="relative glass-card overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Laboratory" class="w-full h-[500px] object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-1000">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-cyber-purple/20 to-transparent"></div>
+                </div>
             </div>
-            <div>
-                <h2 class="text-4xl font-serif text-stone-900 mb-6">{{ __('Uncompromising Quality') }}</h2>
-                <div class="w-16 h-px bg-stone-400 mb-8"></div>
-                <p class="text-stone-600 font-light leading-relaxed mb-6">
-                    {{ __('Every piece in our collection is thoughtfully sourced and meticulously crafted. We believe in the power of simplicity, where the quality of materials and the integrity of design speak for themselves.') }}
+            
+            <div class="space-y-8">
+                <h2 class="text-xs font-bold tracking-[0.4em] text-cyber-blue uppercase">{{ __('Core Philosophy') }}</h2>
+                <h3 class="text-5xl font-display font-black text-white uppercase leading-tight tracking-tighter">
+                    THE FUTURE IS<br/><span class="text-cyber-purple">SELECTIVE</span>
+                </h3>
+                <p class="text-white/40 text-sm font-medium leading-relaxed font-mono">
+                    {{ __('In the age of digital abundance, curation is the ultimate rebellion. We engineer pieces that aren\'t just worn, but integrated. Every stitch is a line of code, every texture a haptic interface.') }}
                 </p>
-                <p class="text-stone-600 font-light leading-relaxed mb-8">
-                    {{ __('Our commitment is to bring you enduring style that transcends seasonal trends, building a wardrobe that lasts a lifetime.') }}
-                </p>
-                <a href="#" class="inline-block border-b border-stone-900 text-stone-900 pb-1 uppercase tracking-widest text-xs font-semibold hover:text-stone-600 hover:border-stone-600 transition-colors">{{ __('Read Our Story') }}</a>
+                <div class="pt-8">
+                    <a href="#" class="cyber-btn">
+                        {{ __('Learn Protocol') }}
+                    </a>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 @endsection
