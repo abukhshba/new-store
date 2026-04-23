@@ -1,58 +1,74 @@
 @extends('layouts.storefront')
 
-@section('title', 'Checkout - ' . config('app.name'))
+@section('title', 'Checkout — ' . config('app.name'))
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <h1 class="text-4xl font-serif text-stone-900 mb-12 border-b border-stone-200 pb-4">{{ __('Checkout') }}</h1>
+<div class="max-w-[1440px] mx-auto px-6 lg:px-12 py-12 lg:py-16">
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 flex-col-reverse lg:flex-row">
-        
-        <div class="lg:col-span-7" x-data="{ addressMode: '{{ $addresses->isNotEmpty() ? 'saved' : 'new' }}' }">
-            @if ($errors->any())
-                <div class="mb-8 bg-red-50 border border-red-200 p-6 text-red-700 font-light">
-                    <ul class="list-disc list-inside">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+    {{-- Header --}}
+    <div class="mb-10 pb-8 border-b border-brand-border animate-fade-up">
+        <p class="eyebrow mb-2">Almost there</p>
+        <h1 class="font-display text-5xl lg:text-6xl font-light tracking-tighter text-brand-dark">Checkout</h1>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+
+        {{-- ── Form ────────────────────────────────────────────────────── --}}
+        <div class="lg:col-span-7 animate-fade-up"
+             x-data="{ addressMode: '{{ $addresses->isNotEmpty() ? 'saved' : 'new' }}' }">
+
+            {{-- Errors --}}
+            @if($errors->any())
+                <div class="mb-8 border border-red-200 bg-red-50 p-5 space-y-1">
+                    @foreach($errors->all() as $error)
+                        <p class="text-xs text-red-600">{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="mb-8 border border-red-200 bg-red-50 p-5">
+                    <p class="text-xs text-red-600">{{ session('error') }}</p>
                 </div>
             @endif
 
-            @if (session('error'))
-                <div class="mb-8 bg-red-50 border border-red-200 p-6 text-red-700 font-light">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            <h2 class="text-2xl font-serif text-stone-900 mb-8">{{ __('Shipping Details') }}</h2>
-            
-            <form action="{{ route('checkout.store') }}" method="POST" id="checkout-form">
+            <form action="{{ route('checkout.store') }}" method="POST" class="space-y-10">
                 @csrf
-                
+
+                {{-- Saved Addresses --}}
                 @if($addresses->isNotEmpty())
-                    <div class="mb-10 bg-stone-50 p-6 border border-stone-200">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-sm uppercase tracking-widest font-bold text-stone-900">{{ __('Saved Addresses') }}</h3>
-                            <button type="button" @click="addressMode = 'new'" x-show="addressMode === 'saved'" class="text-xs text-stone-500 hover:text-stone-900 underline">{{ __('Add New Address') }}</button>
-                            <button type="button" @click="addressMode = 'saved'" x-show="addressMode === 'new'" class="text-xs text-stone-500 hover:text-stone-900 underline">{{ __('Use Saved Address') }}</button>
+                    <div class="bg-brand-surface border border-brand-border p-6 space-y-5">
+                        <div class="flex items-center justify-between">
+                            <p class="eyebrow">Saved Addresses</p>
+                            <button type="button"
+                                    x-show="addressMode === 'saved'"
+                                    @click="addressMode = 'new'"
+                                    class="text-[10px] tracking-ultra uppercase text-brand-muted hover:text-brand-dark underline transition-colors">
+                                Add New
+                            </button>
+                            <button type="button"
+                                    x-show="addressMode === 'new'"
+                                    x-cloak
+                                    @click="addressMode = 'saved'"
+                                    class="text-[10px] tracking-ultra uppercase text-brand-muted hover:text-brand-dark underline transition-colors">
+                                Use Saved
+                            </button>
                         </div>
 
-                        <div x-show="addressMode === 'saved'" class="space-y-4">
+                        <div x-show="addressMode === 'saved'" class="space-y-3">
                             @foreach($addresses as $address)
-                                <label class="block cursor-pointer group">
-                                    <input type="radio" name="use_saved_address" value="{{ $address->id }}" 
+                                <label class="block cursor-pointer">
+                                    <input type="radio" name="use_saved_address" value="{{ $address->id }}"
                                            {{ $address->id === $defaultAddress->id ? 'checked' : '' }}
                                            class="sr-only peer">
-                                    <div class="p-4 border border-stone-200 peer-checked:border-stone-900 peer-checked:bg-white transition-all">
-                                        <div class="flex justify-between items-start">
-                                            <div>
-                                                <p class="font-semibold text-stone-900">{{ $address->shipping_name }}</p>
-                                                <p class="text-sm text-stone-600 font-light mt-1">{{ $address->full_address }}</p>
-                                                <p class="text-sm text-stone-500 mt-1">{{ $address->shipping_phone }}</p>
+                                    <div class="p-4 border border-brand-border peer-checked:border-brand-dark bg-white peer-checked:bg-brand-bg transition-all duration-200 cursor-pointer">
+                                        <div class="flex justify-between items-start gap-4">
+                                            <div class="space-y-1">
+                                                <p class="text-sm font-semibold text-brand-dark">{{ $address->shipping_name }}</p>
+                                                <p class="text-xs text-brand-muted font-light">{{ $address->full_address }}</p>
+                                                <p class="text-xs text-brand-muted font-light">{{ $address->shipping_phone }}</p>
                                             </div>
                                             @if($address->is_default)
-                                                <span class="text-[10px] uppercase tracking-tighter bg-stone-200 px-2 py-1">{{ __('Default') }}</span>
+                                                <span class="chip">Default</span>
                                             @endif
                                         </div>
                                     </div>
@@ -62,127 +78,161 @@
                     </div>
                 @endif
 
-                <div x-show="addressMode === 'new' || {{ $addresses->isEmpty() ? 'true' : 'false' }}" class="space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="block text-xs uppercase tracking-widest font-semibold text-stone-900 mb-2">{{ __('Shipping Name') }} <span class="text-red-500">*</span></label>
-                            <input type="text" name="shipping_name" value="{{ old('shipping_name', auth()->user()?->name) }}" :required="addressMode === 'new'" class="w-full border-stone-300 bg-transparent px-4 py-3 focus:ring-0 focus:border-stone-900 rounded-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs uppercase tracking-widest font-semibold text-stone-900 mb-2">{{ __('Shipping Phone') }} <span class="text-red-500">*</span></label>
-                            <input type="text" name="shipping_phone" value="{{ old('shipping_phone', auth()->user()?->phone) }}" :required="addressMode === 'new'" class="w-full border-stone-300 bg-transparent px-4 py-3 focus:ring-0 focus:border-stone-900 rounded-none">
+                {{-- New Address Form --}}
+                <div x-show="addressMode === 'new' || {{ $addresses->isEmpty() ? 'true' : 'false' }}"
+                     class="space-y-8">
+
+                    <div>
+                        <p class="eyebrow mb-6">Shipping Details</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6">
+                            <div>
+                                <label class="block text-[10px] tracking-ultra uppercase font-semibold text-brand-muted mb-2">
+                                    Full Name <span class="text-red-400">*</span>
+                                </label>
+                                <input type="text" name="shipping_name"
+                                       value="{{ old('shipping_name', auth()->user()?->name) }}"
+                                       :required="addressMode === 'new'"
+                                       class="field">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] tracking-ultra uppercase font-semibold text-brand-muted mb-2">
+                                    Phone <span class="text-red-400">*</span>
+                                </label>
+                                <input type="text" name="shipping_phone"
+                                       value="{{ old('shipping_phone', auth()->user()?->phone) }}"
+                                       :required="addressMode === 'new'"
+                                       class="field">
+                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div>
-                            <label class="block text-xs uppercase tracking-widest font-semibold text-stone-900 mb-2">{{ __('Governorate') }} <span class="text-red-500">*</span></label>
-                            <input type="text" name="governorate" value="{{ old('governorate') }}" :required="addressMode === 'new'" class="w-full border-stone-300 bg-transparent px-4 py-3 focus:ring-0 focus:border-stone-900 rounded-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs uppercase tracking-widest font-semibold text-stone-900 mb-2">{{ __('City') }} <span class="text-red-500">*</span></label>
-                            <input type="text" name="city" value="{{ old('city') }}" :required="addressMode === 'new'" class="w-full border-stone-300 bg-transparent px-4 py-3 focus:ring-0 focus:border-stone-900 rounded-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs uppercase tracking-widest font-semibold text-stone-900 mb-2">{{ __('Town') }} <span class="text-red-500">*</span></label>
-                            <input type="text" name="town" value="{{ old('town') }}" :required="addressMode === 'new'" class="w-full border-stone-300 bg-transparent px-4 py-3 focus:ring-0 focus:border-stone-900 rounded-none">
-                        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-6">
+                        @foreach(['governorate' => 'Governorate', 'city' => 'City', 'town' => 'Town'] as $name => $label)
+                            <div>
+                                <label class="block text-[10px] tracking-ultra uppercase font-semibold text-brand-muted mb-2">
+                                    {{ $label }} <span class="text-red-400">*</span>
+                                </label>
+                                <input type="text" name="{{ $name }}" value="{{ old($name) }}" :required="addressMode === 'new'" class="field">
+                            </div>
+                        @endforeach
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div class="md:col-span-1">
-                            <label class="block text-xs uppercase tracking-widest font-semibold text-stone-900 mb-2">{{ __('Street') }} <span class="text-red-500">*</span></label>
-                            <input type="text" name="street" value="{{ old('street') }}" :required="addressMode === 'new'" class="w-full border-stone-300 bg-transparent px-4 py-3 focus:ring-0 focus:border-stone-900 rounded-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs uppercase tracking-widest font-semibold text-stone-900 mb-2">{{ __('Building') }} <span class="text-red-500">*</span></label>
-                            <input type="text" name="building" value="{{ old('building') }}" :required="addressMode === 'new'" class="w-full border-stone-300 bg-transparent px-4 py-3 focus:ring-0 focus:border-stone-900 rounded-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs uppercase tracking-widest font-semibold text-stone-900 mb-2">{{ __('Apartment') }} <span class="text-red-500">*</span></label>
-                            <input type="text" name="apartment" value="{{ old('apartment') }}" :required="addressMode === 'new'" class="w-full border-stone-300 bg-transparent px-4 py-3 focus:ring-0 focus:border-stone-900 rounded-none">
-                        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-6">
+                        @foreach(['street' => 'Street', 'building' => 'Building', 'apartment' => 'Apartment'] as $name => $label)
+                            <div>
+                                <label class="block text-[10px] tracking-ultra uppercase font-semibold text-brand-muted mb-2">
+                                    {{ $label }} <span class="text-red-400">*</span>
+                                </label>
+                                <input type="text" name="{{ $name }}" value="{{ old($name) }}" :required="addressMode === 'new'" class="field">
+                            </div>
+                        @endforeach
                     </div>
 
                     <div>
-                        <label class="block text-xs uppercase tracking-widest font-semibold text-stone-900 mb-2">{{ __('Full Address Details') }} ({{ __('Optional') }})</label>
-                        <textarea name="address_details" rows="2" class="w-full border-stone-300 bg-transparent px-4 py-3 focus:ring-0 focus:border-stone-900 rounded-none">{{ old('address_details') }}</textarea>
+                        <label class="block text-[10px] tracking-ultra uppercase font-semibold text-brand-muted mb-2">
+                            Additional Details <span class="text-brand-muted font-light normal-case tracking-normal">(optional)</span>
+                        </label>
+                        <textarea name="address_details" rows="2" class="field resize-none">{{ old('address_details') }}</textarea>
                     </div>
 
                     @auth
-                        <div class="flex flex-col gap-2 mt-4">
+                        <div class="space-y-3 pt-2">
                             <label class="flex items-center gap-3 cursor-pointer group">
-                                <input type="checkbox" name="save_address" value="1" checked class="border-stone-300 text-stone-900 focus:ring-0">
-                                <span class="text-sm text-stone-600 font-light group-hover:text-stone-900 transition-colors">{{ __('Save this address for future use') }}</span>
+                                <input type="checkbox" name="save_address" value="1" checked
+                                       class="w-4 h-4 border-brand-border text-brand-dark rounded-none focus:ring-0 focus:ring-offset-0">
+                                <span class="text-sm text-brand-muted font-light group-hover:text-brand-dark transition-colors">Save address for future orders</span>
                             </label>
                             <label class="flex items-center gap-3 cursor-pointer group">
-                                <input type="checkbox" name="set_default" value="1" class="border-stone-300 text-stone-900 focus:ring-0">
-                                <span class="text-sm text-stone-600 font-light group-hover:text-stone-900 transition-colors">{{ __('Make this my default address') }}</span>
+                                <input type="checkbox" name="set_default" value="1"
+                                       class="w-4 h-4 border-brand-border text-brand-dark rounded-none focus:ring-0 focus:ring-offset-0">
+                                <span class="text-sm text-brand-muted font-light group-hover:text-brand-dark transition-colors">Set as default address</span>
                             </label>
                         </div>
                     @endauth
                 </div>
 
-                <div class="mt-10">
-                    <label class="block text-xs uppercase tracking-widest font-semibold text-stone-900 mb-2 mt-2">{{ __('Shipping Notes') }} ({{ __('Optional') }})</label>
-                    <textarea name="shipping_notes" rows="2" placeholder="{{ __('e.g. Please leave at the front desk') }}" class="w-full border-stone-300 bg-transparent px-4 py-3 focus:ring-0 focus:border-stone-900 rounded-none">{{ old('shipping_notes') }}</textarea>
+                {{-- Notes --}}
+                <div>
+                    <label class="block text-[10px] tracking-ultra uppercase font-semibold text-brand-muted mb-2">
+                        Delivery Notes <span class="text-brand-muted font-light normal-case tracking-normal">(optional)</span>
+                    </label>
+                    <textarea name="shipping_notes" rows="2" placeholder="e.g. Leave at front door" class="field resize-none">{{ old('shipping_notes') }}</textarea>
                 </div>
 
-                <h2 class="text-2xl font-serif text-stone-900 mb-6 mt-12 border-t border-stone-200 pt-8">{{ __('Payment') }}</h2>
-                <div class="bg-stone-100 p-6 mb-8 text-stone-500 font-light text-center border border-stone-200">
-                    {{ __('Cash on Delivery') }}
+                {{-- Payment --}}
+                <div>
+                    <p class="eyebrow mb-4">Payment</p>
+                    <div class="flex items-center gap-4 p-5 border border-brand-border bg-brand-surface">
+                        <div class="w-8 h-8 border border-brand-border flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-brand-dark">Cash on Delivery</p>
+                            <p class="text-xs text-brand-muted font-light">Pay when your order arrives</p>
+                        </div>
+                    </div>
                 </div>
 
-                <button type="submit" class="w-full bg-stone-900 text-white px-8 py-4 uppercase tracking-widest text-sm font-semibold hover:bg-stone-800 transition-colors">
-                    {{ __('Place Order') }}
+                <button type="submit" class="btn-primary w-full justify-center py-4 text-sm">
+                    Place Order
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                    </svg>
                 </button>
             </form>
         </div>
 
-        <div class="lg:col-span-5">
-            <div class="bg-stone-50 border border-stone-200 p-8 sticky top-24">
-                <h2 class="text-lg font-serif text-stone-900 mb-6 border-b border-stone-200 pb-4">{{ __('Your Order') }}</h2>
-                
-                <div class="space-y-6 mb-8 max-h-96 overflow-y-auto pr-2">
+        {{-- ── Order Summary ────────────────────────────────────────────── --}}
+        <div class="lg:col-span-5 animate-fade-up delay-150">
+            <div class="bg-brand-surface border border-brand-border p-8 lg:p-10 sticky top-28">
+                <p class="eyebrow mb-6">Your Order</p>
+
+                {{-- Items --}}
+                <div class="space-y-5 pb-6 border-b border-brand-border max-h-72 overflow-y-auto">
                     @foreach($cart->items as $item)
-                        <div class="flex items-center gap-4">
-                            <div class="w-16 h-20 bg-stone-200 flex-shrink-0 relative">
+                        <div class="flex gap-4">
+                            <div class="w-14 flex-shrink-0 bg-white overflow-hidden relative">
                                 @if($item->product->getFirstMediaUrl('gallery'))
-                                    <img src="{{ $item->product->getFirstMediaUrl('gallery') }}" class="w-full h-full object-cover">
+                                    <img src="{{ $item->product->getFirstMediaUrl('gallery') }}" class="w-full aspect-[3/4] object-cover">
+                                @else
+                                    <div class="w-full aspect-[3/4] bg-brand-cream"></div>
                                 @endif
-                                <span class="absolute -top-2 -right-2 rtl:-right-auto rtl:-left-2 bg-stone-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full">{{ $item->quantity }}</span>
+                                <span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-brand-dark text-white text-[9px] font-bold flex items-center justify-center">
+                                    {{ $item->quantity }}
+                                </span>
                             </div>
-                            <div class="flex-grow">
-                                <h3 class="text-sm font-serif text-stone-900">{{ __($item->product->name) }}</h3>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-brand-dark truncate">{{ $item->product->name }}</p>
                                 @if($item->options)
-                                    <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
-                                        @foreach($item->options as $type => $name)
-                                            <p class="text-[10px] text-stone-500"><span class="font-medium">{{ __($type) }}:</span> {{ __($name) }}</p>
-                                        @endforeach
-                                    </div>
+                                    @foreach($item->options as $type => $name)
+                                        <p class="text-[10px] text-brand-muted font-light">{{ $type }}: {{ $name }}</p>
+                                    @endforeach
                                 @endif
                             </div>
-                            <div class="text-sm text-stone-900">
-                                EGP {{ number_format($item->total_price / 100, 2) }}
-                            </div>
+                            <p class="text-sm text-brand-dark flex-shrink-0 font-light">EGP {{ number_format($item->total_price / 100, 2) }}</p>
                         </div>
                     @endforeach
                 </div>
 
-                <div class="border-t border-stone-200 pt-6 space-y-4 mb-6 text-sm text-stone-600 font-light">
-                    <div class="flex justify-between">
-                        <span>{{ __('Subtotal') }}</span>
-                        <span>EGP {{ number_format($totals['subtotal'] / 100, 2) }}</span>
+                {{-- Totals --}}
+                <div class="space-y-3 py-6 border-b border-brand-border">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-brand-muted font-light">Subtotal</span>
+                        <span class="text-brand-dark">EGP {{ number_format($totals['subtotal'] / 100, 2) }}</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span>{{ __('Shipping') }}</span>
-                        <span>{{ __('Free') }}</span>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-brand-muted font-light">Shipping</span>
+                        <span class="text-brand-success font-medium">Free</span>
                     </div>
                 </div>
 
-                <div class="border-t border-stone-200 pt-6 flex justify-between items-center text-xl font-serif text-stone-900">
-                    <span>{{ __('Total') }}</span>
-                    <span>EGP {{ number_format($totals['total'] / 100, 2) }}</span>
+                <div class="flex justify-between items-baseline pt-6">
+                    <span class="font-display text-xl font-light text-brand-dark">Total</span>
+                    <span class="font-display text-2xl font-light text-brand-dark">
+                        EGP {{ number_format($totals['total'] / 100, 2) }}
+                    </span>
                 </div>
             </div>
         </div>

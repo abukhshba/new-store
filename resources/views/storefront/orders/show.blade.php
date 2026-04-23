@@ -1,131 +1,151 @@
 @extends('layouts.storefront')
 
-@section('title', 'Track Order ' . $order->order_number . ' - ' . config('app.name'))
+@section('title', 'Vibe Tracking ' . $order->order_number . ' - ' . config('app.name'))
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <nav class="flex text-sm text-stone-500 mb-8 font-light" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center gap-2">
-            <li><a href="{{ route('orders.index') }}" class="hover:text-stone-900 transition">{{ __('My Orders') }}</a></li>
-            <li><span class="mx-2">/</span></li>
-            <li aria-current="page" class="text-stone-900 font-medium">{{ __('Order') }} {{ $order->order_number }}</li>
+<div class="max-w-[1400px] mx-auto px-6 py-24">
+    <!-- Breadcrumbs -->
+    <nav class="flex text-[10px] font-extrabold uppercase tracking-[0.3em] text-slate-400 mb-20" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center gap-4">
+            <li><a href="{{ route('home') }}" class="hover:text-brand-primary transition-colors">The Studio</a></li>
+            <li><span class="text-slate-200">/</span></li>
+            <li><a href="{{ route('orders.index') }}" class="hover:text-brand-primary transition-colors">Archives</a></li>
+            <li><span class="text-slate-200">/</span></li>
+            <li class="text-brand-dark">Tracking</li>
         </ol>
     </nav>
 
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-4">
-        <div>
-            <h1 class="text-4xl font-serif text-stone-900 mb-2">{{ __('Order #') }}{{ $order->order_number }}</h1>
-            <p class="text-stone-500 font-light">{{ __('Placed on') }} {{ $order->created_at->format('F d, Y') }}</p>
+    <div class="flex flex-col lg:flex-row justify-between items-start mb-24 gap-12 animate-spring-up">
+        <div class="space-y-6">
+            <h1 class="text-8xl font-display font-extrabold tracking-tightest leading-none">Vibe #{{ $order->order_number }}</h1>
+            <p class="text-xl text-slate-400 font-bold max-w-lg leading-relaxed">
+                Placed on {{ $order->created_at->format('M d, Y') }}. Syncing with our logistics matrix.
+            </p>
         </div>
-        <div class="flex items-center gap-4">
-            <span class="px-4 py-2 bg-stone-900 text-white text-xs uppercase tracking-widest font-bold">
-                {{ __('Status') }}: {{ __($order->status->name) }}
-            </span>
+        <div class="flex flex-col items-end gap-6">
+            <div class="modern-btn pointer-events-none group !py-3 !px-8">
+                <span class="mr-3 w-2 h-2 rounded-full bg-white animate-ping"></span>
+                LIVE: {{ strtoupper($order->status->name) }}
+            </div>
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.4em] text-slate-300">System Trace: V-{{ str_pad($order->id, 8, '0', STR_PAD_LEFT) }}</p>
         </div>
     </div>
 
-    <!-- Order Tracking Visual -->
-    <div class="bg-white border border-stone-200 p-8 md:p-12 mb-12">
-        <div class="relative">
-            <div class="hidden md:block absolute top-1/2 left-0 w-full h-0.5 bg-stone-100 -translate-y-1/2"></div>
-            
+    <!-- Modern Step Tracking -->
+    <section class="mb-32">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
             @php
                 $steps = [
-                    ['id' => 'pending', 'label' => __('Ordered'), 'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
-                    ['id' => 'processing', 'label' => __('Processing'), 'icon' => 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z'],
-                    ['id' => 'shipped', 'label' => __('Shipped'), 'icon' => 'M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4'],
-                    ['id' => 'delivered', 'label' => __('Delivered'), 'icon' => 'M5 13l4 4L19 7'],
+                    ['id' => 'pending', 'label' => 'Drop Sync', 'icon' => '🛰️'],
+                    ['id' => 'processing', 'label' => 'Vibe Check', 'icon' => '🧪'],
+                    ['id' => 'shipped', 'label' => 'In Orbit', 'icon' => '🛸'],
+                    ['id' => 'delivered', 'label' => 'Landed', 'icon' => '💎'],
                 ];
                 $currentStatusIndex = collect($steps)->search(fn($step) => $step['id'] === $order->status->slug) ?: 0;
             @endphp
 
-            <div class="relative flex flex-col md:flex-row justify-between items-center gap-8 md:gap-0">
-                @foreach($steps as $index => $step)
-                    <div class="flex flex-col items-center z-10 bg-white px-4">
-                        <div class="w-12 h-12 rounded-full flex items-center justify-center border-2 transition-colors
-                            {{ $index <= $currentStatusIndex ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-stone-200 text-stone-300' }}">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $step['icon'] }}"></path>
-                            </svg>
+            @foreach($steps as $index => $step)
+                <div class="modern-card transition-all duration-700 {{ $index <= $currentStatusIndex ? 'scale-100 opacity-100' : 'scale-95 opacity-40 grayscale font-normal' }}">
+                    <div class="flex justify-between items-start mb-10">
+                        <div class="w-16 h-16 rounded-3xl {{ $index <= $currentStatusIndex ? 'vibe-gradient text-white' : 'bg-slate-50 text-slate-300' }} flex items-center justify-center text-3xl shadow-lg">
+                            {{ $step['icon'] }}
                         </div>
-                        <span class="mt-4 text-xs uppercase tracking-widest font-semibold 
-                            {{ $index <= $currentStatusIndex ? 'text-stone-900' : 'text-stone-300' }}">
-                            {{ $step['label'] }}
-                        </span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest {{ $index <= $currentStatusIndex ? 'text-brand-primary' : 'text-slate-300' }}">Phase 0{{ $index + 1 }}</span>
+                    </div>
+                    <h3 class="text-2xl font-extrabold tracking-tight">{{ $step['label'] }}</h3>
+                    @if($index === $currentStatusIndex)
+                         <div class="mt-4 flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-lg bg-brand-primary/10 text-[9px] font-extrabold text-brand-primary uppercase tracking-widest animate-pulse-soft">Active Node</span>
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <!-- Details Grid -->
+    <div class="grid lg:grid-cols-12 gap-20">
+        <div class="lg:col-span-8 space-y-12">
+            <h2 class="text-3xl font-extrabold tracking-tight mb-10 pb-8 border-b-2 border-slate-50">Archive Data</h2>
+            <div class="space-y-8">
+                @foreach($order->items as $item)
+                    <div class="modern-card p-10 flex flex-col md:flex-row items-center gap-10 group overflow-hidden">
+                        <div class="w-32 h-32 rounded-3xl vibe-gradient p-1 flex-shrink-0 group-hover:rotate-6 transition-transform duration-500">
+                             @if($item->product->getFirstMediaUrl('gallery'))
+                                <img src="{{ $item->product->getFirstMediaUrl('gallery') }}" class="w-full h-full object-cover rounded-2xl shadow-sm">
+                            @else
+                                <div class="w-full h-full bg-white/20 rounded-2xl flex items-center justify-center text-white text-3xl italic font-bold">V</div>
+                            @endif
+                        </div>
+                        <div class="flex-grow space-y-4">
+                            <h3 class="text-3xl font-extrabold tracking-tight">{{ $item->name }}</h3>
+                            @if($item->options)
+                                <div class="flex flex-wrap gap-4">
+                                    @foreach($item->options as $type => $name)
+                                        <div class="px-4 py-2 rounded-xl bg-slate-50 border border-slate-100 flex flex-col">
+                                            <span class="text-[8px] font-extrabold uppercase tracking-widest text-slate-400">{{ __($type) }}</span>
+                                            <span class="text-xs font-extrabold uppercase tracking-widest text-brand-dark">{{ __($name) }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                        <div class="flex flex-col items-end gap-2 pr-6">
+                             <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-300">Net Quantity</div>
+                             <div class="text-3xl font-extrabold tracking-tighter text-brand-primary">x{{ $item->quantity }}</div>
+                        </div>
                     </div>
                 @endforeach
             </div>
         </div>
-    </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        <div class="lg:col-span-2">
-            <div class="bg-white border border-stone-200 overflow-hidden">
-                <div class="px-8 py-6 bg-stone-50 border-b border-stone-200">
-                    <h2 class="font-serif text-xl text-stone-900">{{ __('Order Items') }}</h2>
-                </div>
-                <div class="divide-y divide-stone-100">
-                    @foreach($order->items as $item)
-                        <div class="p-8 flex items-center gap-6">
-                            <div class="w-20 h-24 bg-stone-100 flex-shrink-0">
-                                @if($item->product->getFirstMediaUrl('gallery'))
-                                    <img src="{{ $item->product->getFirstMediaUrl('gallery') }}" class="w-full h-full object-cover">
-                                @endif
-                            </div>
-                            <div class="flex-grow">
-                                <h3 class="font-serif text-stone-900">{{ __($item->name) }}</h3>
-                                @if($item->options)
-                                    <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
-                                        @foreach($item->options as $type => $name)
-                                            <p class="text-[10px] text-stone-500 uppercase tracking-widest"><span class="font-medium text-stone-700">{{ __($type) }}:</span> {{ __($name) }}</p>
-                                        @endforeach
-                                    </div>
-                                @endif
-                            </div>
-                            <div class="text-stone-500 font-light text-sm">x {{ $item->quantity }}</div>
-                            <div class="text-stone-900 font-medium">EGP {{ number_format($item->total / 100, 2) }}</div>
-                        </div>
-                    @endforeach
-                </div>
-                <div class="p-8 bg-stone-50 border-t border-stone-200 flex justify-end rtl:justify-start">
-                    <div class="w-64 space-y-3">
-                        <div class="flex justify-between text-sm text-stone-500">
-                            <span>{{ __('Subtotal') }}</span>
-                            <span>EGP {{ number_format(($order->total_amount - $order->shipping_amount) / 100, 2) }}</span>
-                        </div>
-                        <div class="flex justify-between text-sm text-stone-500">
-                            <span>{{ __('Shipping') }}</span>
-                            <span>EGP {{ number_format($order->shipping_amount / 100, 2) }}</span>
-                        </div>
-                        <div class="flex justify-between text-xl font-serif text-stone-900 pt-3 border-t border-stone-200">
-                            <span>{{ __('Total') }}</span>
-                            <span>EGP {{ number_format($order->total_amount / 100, 2) }}</span>
-                        </div>
+        <div class="lg:col-span-4 space-y-12">
+            <!-- Investment Summary -->
+            <div class="modern-card !p-12 vibe-gradient text-white space-y-10 shadow-2xl shadow-brand-primary/30">
+                <h3 class="text-xl font-extrabold tracking-tight border-b border-white/20 pb-4 flex justify-between items-center">
+                    Data Summary
+                    <span class="text-xs font-bold uppercase tracking-widest opacity-60">Verified</span>
+                </h3>
+                <div class="space-y-6">
+                    <div class="flex justify-between text-[10px] font-extrabold uppercase tracking-widest opacity-60">
+                        <span>Items Value</span>
+                        <span>EGP {{ number_format(($order->total_amount - $order->shipping_amount) / 100, 0) }}</span>
+                    </div>
+                    <div class="flex justify-between text-[10px] font-extrabold uppercase tracking-widest opacity-60">
+                        <span>Logistics</span>
+                        <span>EGP {{ number_format($order->shipping_amount / 100, 0) }}</span>
+                    </div>
+                    <div class="pt-8 border-t border-white/20 flex flex-col gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-[0.4em] opacity-60">Total Vibe Value</span>
+                        <span class="text-5xl font-extrabold tracking-tightest">EGP {{ number_format($order->total_amount / 100, 0) }}</span>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="space-y-8">
-            <div class="bg-white border border-stone-200 p-8">
-                <h3 class="font-serif text-lg text-stone-900 mb-4">{{ __('Shipping Address') }}</h3>
-                <div class="text-stone-600 text-sm font-light leading-relaxed">
+            <!-- Destinatio Card -->
+            <div class="modern-card p-12 space-y-8">
+                 <div class="flex justify-between items-center border-b-2 border-slate-50 pb-6">
+                    <h3 class="text-xl font-extrabold tracking-tight">Vibe Point</h3>
+                    <div class="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center text-lg">📍</div>
+                </div>
+                <div class="text-sm font-bold text-slate-500 leading-relaxed space-y-4">
                     @if(is_array($order->shipping_address))
-                        {{ $order->shipping_address['first_name'] ?? '' }} {{ $order->shipping_address['last_name'] ?? '' }}<br>
-                        {{ $order->shipping_address['address'] ?? '' }}<br>
-                        {{ $order->shipping_address['city'] ?? '' }}<br>
-                        {{ $order->shipping_address['email'] ?? '' }}
-                    @else
-                        {{ $order->shipping_address }}
+                        <div class="space-y-1">
+                            <p class="text-xs font-extrabold uppercase tracking-widest text-brand-dark">{{ $order->shipping_address['shipping_name'] ?? '' }}</p>
+                            <p class="text-[10px] font-extrabold uppercase tracking-widest text-brand-primary">{{ $order->shipping_address['shipping_phone'] ?? '' }}</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-slate-50/50 border border-slate-100 italic font-medium leading-loose">
+                            {{ $order->shipping_address['street'] ?? '' }}, {{ $order->shipping_address['building'] ?? '' }}<br/>
+                            {{ $order->shipping_address['town'] ?? '' }}, {{ $order->shipping_address['city'] ?? '' }}
+                        </div>
                     @endif
                 </div>
             </div>
-
-            <div class="bg-stone-100 p-8">
-                <h3 class="font-serif text-lg text-stone-900 mb-4">{{ __('Need Help?') }}</h3>
-                <p class="text-sm text-stone-600 font-light mb-6">{{ __('If you have any questions regarding your order, please contact our support team.') }}</p>
-                <a href="#" class="block w-full text-center border border-stone-900 py-3 text-xs uppercase tracking-widest font-semibold text-stone-900 hover:bg-stone-900 hover:text-white transition-colors">{{ __('Contact Support') }}</a>
-            </div>
+            
+            <button class="modern-btn w-full !py-5 text-center flex items-center justify-center gap-3">
+                <span class="vibe-gradient w-2 h-2 rounded-full animate-ping"></span>
+                Contact Support Hub
+            </button>
         </div>
     </div>
 </div>

@@ -1,29 +1,173 @@
-@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap";
+/* ─── Fonts ─────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Base ───────────────────────────────────────────────────────────── */
 @layer base {
+    :root {
+        color-scheme: light;
+    }
+    html {
+        @apply scroll-smooth;
+    }
     body {
-        @apply bg-cyber-black text-white selection:bg-cyber-purple selection:text-white font-sans antialiased overflow-x-hidden;
+        @apply bg-brand-bg text-brand-dark antialiased font-sans;
+        @apply selection:bg-brand-cream selection:text-brand-dark;
     }
-
     h1, h2, h3, h4, h5, h6 {
-        @apply font-display tracking-tight uppercase;
+        @apply font-display text-brand-dark;
+    }
+    a {
+        @apply transition-colors duration-200;
+    }
+    input, select, textarea {
+        @apply font-sans;
     }
 }
 
+/* ─── Components ─────────────────────────────────────────────────────── */
 @layer components {
-    .glass-card {
-        @apply bg-glass border border-glass-border backdrop-blur-xl rounded-2xl;
-    }
-    
-    .cyber-btn {
-        @apply relative inline-flex items-center justify-center px-8 py-3 font-display text-sm font-bold tracking-widest text-white uppercase transition-all duration-300 transform bg-transparent border border-white/20 hover:border-cyber-blue hover:text-cyber-blue active:scale-95;
+
+    /* Primary CTA — dark fill */
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2
+               bg-brand-dark text-white
+               px-8 py-3.5
+               text-[11px] font-semibold tracking-ultra uppercase
+               border border-brand-dark
+               transition-all duration-300 ease-luxury
+               hover:bg-brand-gold hover:border-brand-gold hover:text-white
+               active:scale-[0.98]
+               disabled:opacity-40 disabled:cursor-not-allowed;
     }
 
-    .cyber-btn-glow {
-        @apply before:absolute before:inset-0 before:-z-10 before:bg-cyber-purple/20 before:blur-lg before:opacity-0 hover:before:opacity-100 transition-opacity duration-500;
+    /* Ghost / outline button */
+    .btn-ghost {
+        @apply inline-flex items-center justify-center gap-2
+               bg-transparent text-brand-dark
+               px-8 py-3.5
+               text-[11px] font-semibold tracking-ultra uppercase
+               border border-brand-dark
+               transition-all duration-300 ease-luxury
+               hover:bg-brand-dark hover:text-white
+               active:scale-[0.98];
+    }
+
+    /* Text link with animated underline */
+    .link-underline {
+        @apply relative inline-block text-brand-dark font-medium
+               after:absolute after:bottom-0 after:left-0 after:h-px
+               after:w-0 after:bg-brand-gold after:transition-all after:duration-300
+               hover:after:w-full hover:text-brand-gold;
+    }
+
+    /* Clean input field */
+    .field {
+        @apply w-full bg-transparent border-0 border-b border-brand-border
+               py-3 px-0 text-sm text-brand-dark placeholder:text-brand-muted
+               focus:outline-none focus:border-brand-dark focus:ring-0
+               transition-colors duration-200;
+    }
+
+    /* Elevated card */
+    .card {
+        @apply bg-white border border-brand-border shadow-card
+               transition-all duration-500 ease-luxury;
+    }
+
+    /* Label / tag chip */
+    .chip {
+        @apply inline-flex items-center
+               px-3 py-1
+               bg-brand-cream text-brand-muted
+               text-[10px] font-semibold tracking-wider uppercase;
+    }
+
+    /* Section label — e.g. "NEW ARRIVALS" */
+    .eyebrow {
+        @apply text-[10px] font-semibold tracking-ultra uppercase text-brand-muted;
+    }
+
+    /* Section title using display font */
+    .display-title {
+        @apply font-display text-brand-dark leading-none tracking-tighter;
+    }
+
+    /* Divider line */
+    .divider {
+        @apply border-t border-brand-border;
+    }
+
+    /* Announcement bar */
+    .announce-bar {
+        @apply bg-brand-dark text-white/70 text-[10px] tracking-ultra
+               uppercase font-medium text-center py-2.5;
+    }
+
+    /* Nav link */
+    .nav-link {
+        @apply text-[11px] font-semibold tracking-wider uppercase text-brand-muted
+               hover:text-brand-dark transition-colors duration-200;
+    }
+
+    /* Product card image wrapper */
+    .product-image-wrap {
+        @apply overflow-hidden bg-brand-surface;
+    }
+
+    /* Product card image */
+    .product-image {
+        @apply w-full h-full object-cover
+               transition-transform duration-700 ease-luxury
+               group-hover:scale-105;
+    }
+
+    /* Gold accent bar */
+    .gold-bar {
+        @apply inline-block w-8 h-px bg-brand-gold;
     }
 }
+
+/* ─── Utilities ──────────────────────────────────────────────────────── */
+@layer utilities {
+    .text-display {
+        @apply font-display tracking-tighter;
+    }
+
+    .bg-noise {
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    }
+
+    /* Staggered animation delays */
+    .delay-75  { animation-delay: 75ms; }
+    .delay-150 { animation-delay: 150ms; }
+    .delay-300 { animation-delay: 300ms; }
+    .delay-450 { animation-delay: 450ms; }
+    .delay-600 { animation-delay: 600ms; }
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #E5E1DA; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #B8936A; }
+
+/* ─── Alpine cloak ───────────────────────────────────────────────────── */
+[x-cloak] { display: none !important; }
+
+/* ─── Pagination refinement ──────────────────────────────────────────── */
+nav[role="navigation"] span,
+nav[role="navigation"] a {
+    @apply text-[11px] tracking-wider uppercase font-semibold;
+}
+
+/* ─── Prose overrides ────────────────────────────────────────────────── */
+.prose {
+    @apply text-brand-muted text-sm leading-relaxed;
+}
+.prose strong { @apply text-brand-dark font-semibold; }
+.prose p      { @apply mb-4; }
+

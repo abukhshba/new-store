@@ -135,7 +135,7 @@ class CheckoutController extends Controller
                 return $order;
             }, 5);
 
-            return redirect()->route('home')->with('success', 'Order Placed! Order ID: ' . $order->order_number);
+            return redirect()->route('orders.index')->with('success', 'Your order has been placed successfully. Explore your atelier archive below.');
 
         } catch (\Exception $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());
